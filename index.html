@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WH Manager</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --input-bg: #f8fafc;
+      --soft-blue: rgba(37, 99, 235, 0.1);
+      --soft-green: rgba(22, 163, 74, 0.12);
+      --soft-red: rgba(220, 38, 38, 0.12);
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-text: #ffffff;
+      --border: #1f2937;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --input-bg: #0f172a;
+      --soft-blue: rgba(59, 130, 246, 0.16);
+      --soft-green: rgba(34, 197, 94, 0.16);
+      --soft-red: rgba(239, 68, 68, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 124px;
+    }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .container { padding: 12px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      background: var(--soft-blue);
+      flex-shrink: 0;
+    }
+    .icon-pill.green { background: var(--soft-green); }
+    .icon-pill.red { background: var(--soft-red); }
+    .card-title { font-weight: 700; font-size: 15px; margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-text);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button.secondary {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.success { background: var(--success); color: #fff; }
+    button.warning { background: var(--warning); color: #fff; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.sm { padding: 7px 10px; font-size: 12px; width: auto; border-radius: 9px; }
+    button.chip { padding: 7px 6px; font-size: 11px; border-radius: 9px; }
+
+    button.print-filter-btn {
+      background: var(--input-bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      opacity: 0.65;
+      transition: all 0.2s ease;
+    }
+    button.print-filter-btn.lit {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+      opacity: 1;
+      box-shadow: 0 0 0 3px var(--soft-blue), 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .bottom-cta-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 58px;
+      z-index: 25;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    .bottom-cta-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: var(--input-bg);
+    }
+    .item-row.editing-highlight {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--soft-blue);
+    }
+    .qty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .qty-grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .qty-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .qty-box.loaded { border-color: rgba(37, 99, 235, 0.45); }
+    .qty-box.fresh { border-color: rgba(22, 163, 74, 0.45); }
+    .qty-box.expired { border-color: rgba(220, 38, 38, 0.45); }
+    .qty-box label { font-size: 11px; margin-bottom: 3px; }
+    .qty-box input { padding: 7px 9px; font-size: 14px; border-radius: 8px; }
+    .stage-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft-blue);
+      color: var(--primary);
+    }
+    .stage-badge.evening {
+      background: var(--soft-green);
+      color: var(--success);
+    }
+    .stat-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .profit-hero {
+      background: var(--soft-green);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .profit-hero.negative {
+      background: var(--soft-red);
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .profit-val { font-size: 22px; font-weight: 900; margin-top: 4px; color: var(--success); }
+    .profit-hero.negative .profit-val { color: var(--danger); }
+    .panel-fresh { border-left: 4px solid var(--success); }
+    .panel-expired { border-left: 4px solid var(--danger); }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px 8px;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+    }
+    .nav button {
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 2px;
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      border-radius: 10px;
+    }
+    .nav .nav-ico { font-size: 17px; line-height: 1.1; }
+    .nav button.active {
+      color: var(--primary);
+      background: var(--soft-blue);
+      font-weight: 800;
+    }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-box { width: 100%; max-width: 340px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    pre.receipt {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: var(--input-bg);
+      border: 1px dashed var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen">
+    <div class="card lock-box">
+      <div class="brand" style="margin-bottom:10px;">
+        <span class="logo-badge">WH</span>
+        <span>🔐 WH Manager</span>
+      </div>
+      <label>PIN-kodni kiriting</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Masalan: 1234" />
+      <button style="margin-top:10px;" onclick="unlockApp()">🔓 Kirish</button>
+      <div id="pinError" class="muted" style="color:var(--danger);margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <div class="header">
+      <div class="brand">
+        <span class="logo-badge">WH</span>
+        <span id="headerTitle">🚚 Reys</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="btStatus" class="muted">🖨️ BT</span>
+        <button class="sm secondary" onclick="connectBluetoothPrinter()">📶 BT Ulanish</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- 1. REYS -->
+      <section id="tab-reys">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">📅</span>
+              <h3 class="card-title">Reys sanasi va Agent</h3>
+            </div>
+            <span id="reysStageBadge" class="stage-badge">🌅 Ertalabki yuklama</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>🗓️ Kalendar (Reys sanasi)</label>
+              <input id="reysDate" type="date" onchange="onReysDateChange()" />
+            </div>
+            <div>
+              <label>👤 Agentni tanlang</label>
+              <select id="reysAgentSelect" onchange="saveCurrentDraft()"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">📋</span>
+              <h3 id="reysListTitle" class="card-title">Ertalab yuklanadigan tovarlar ro'yxati</h3>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button id="toggleReysEditBtn" class="sm secondary hidden" onclick="toggleReysEditMode()">✏️ Tahrir</button>
+              <button id="backToMorningBtn" class="sm secondary hidden" onclick="backToMorningStage()">🌅 Ertalabga qaytish</button>
+            </div>
+          </div>
+          <div id="reysEditNotice" class="muted hidden" style="margin-bottom:8px;color:var(--primary);font-weight:600;">
+            ✏️ Tahrirlash rejimi yoqildi: Yuklangan, Sveji va Vazvrat sonlarini to'g'rilab "Saqlash" ni bosing.
+          </div>
+          <div id="reysItemsList"></div>
+        </div>
+
+        <div id="eveningSummaryCard" class="card hidden">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill green">🧾</span>
+              <h3 class="card-title">Kechqurungi hisob-kitob va Chek</h3>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="stat-box">
+              <div class="stat-label">📦 Yuklangan</div>
+              <div id="sumLoaded" class="stat-val">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">↩️ Qaytgan</div>
+              <div id="sumReturned" class="stat-val">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">💵 Sotilgan</div>
+              <div id="sumSold" class="stat-val" style="color:var(--success);">0</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <button id="confirmEveningBtn" class="success" onclick="confirmEveningReys()">✅ Kechqurunni Tasdiqlash</button>
+            <button class="warning" onclick="openReysReceipt()">🖨️ Bluetooth Chek</button>
+          </div>
+        </div>
+
+        <div id="morningBottomDock" class="bottom-cta-dock">
+          <div class="bottom-cta-inner">
+            <button id="confirmMorningBtn" onclick="confirmMorningLoading()">
+              ✅ Ertalabki yuklamani tasdiqlash
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TOVARLAR -->
+      <section id="tab-products" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">🏷️</span>
+              <h3 class="card-title">Tovar qo'shish / Tahrirlash</h3>
+            </div>
+          </div>
+          <input type="hidden" id="editProdId" />
+          <div style="margin-bottom:10px;">
+            <label>📦 Tovar nomi</label>
+            <input id="prodName" type="text" placeholder="Masalan: Сметана 10% 900гр (Стеклянный)" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>💰 Narxi (so'm)</label>
+              <input id="prodPrice" type="number" min="0" step="100" placeholder="0" />
+            </div>
+            <div>
+              <label>⚖️ Birlik</label>
+              <select id="prodUnit">
+                <option value="dona">dona</option>
+                <option value="kg">kg</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <button onclick="saveProduct()">💾 Saqlash</button>
+            <button class="secondary" onclick="clearProductForm()">🧹 Tozalash</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">📋</span>
+              <h3 class="card-title">Tovarlar bazasi</h3>
+            </div>
+          </div>
+          <div id="productsList"></div>
+        </div>
+      </section>
+
+      <!-- 3. HISOBOT -->
+      <section id="tab-reports" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">📅</span>
+              <h3 class="card-title">Hisobot filtr (Sana oralig'i va Agent)</h3>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button id="reportPrintBtn" class="sm print-filter-btn" onclick="openFilteredReportReceipt()" title="Agent va vaqt oralig'i tanlanganda chek chiqaradi">🖨️ Chek</button>
+              <button class="sm secondary" onclick="resetReportFilters()">🔄 Barchasi</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label>👤 Agent bo'yicha tanlash</label>
+            <select id="reportAgentFilter" onchange="renderReports()"></select>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>🗓️ Dan (boshlanish sana)</label>
+              <input id="reportDateFrom" type="date" onchange="renderReports()" />
+            </div>
+            <div>
+              <label>🗓️ Gacha (tugash sana)</label>
+              <input id="reportDateTo" type="date" onchange="renderReports()" />
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <button class="secondary chip" onclick="setQuickRange('today')">Bugun</button>
+            <button class="secondary chip" onclick="setQuickRange('week')">7 kun</button>
+            <button class="secondary chip" onclick="setQuickRange('month')">30 kun</button>
+            <button class="secondary chip" onclick="setQuickRange('mid15')">15-dan 15-gacha</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="netProfitBox" class="profit-hero">
+            <div class="stat-label">💎 SOF FOYDA (Sotilgan − Vazvrat)</div>
+            <div id="repNetProfit" class="profit-val">0 so'm</div>
+            <div id="repProfitFormula" class="muted" style="margin-top:4px;">Sotilgan: 0 so'm • Vazvrat: 0 so'm</div>
+          </div>
+          <div class="stat-box" style="margin-top:10px;">
+            <div class="stat-label">💳 Mijoz qarzlari summasi</div>
+            <div id="repDebtsSum" class="stat-val" style="color:var(--danger);">0 so'm</div>
+          </div>
+        </div>
+
+        <div class="card panel-fresh">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill green">💵</span>
+              <h3 class="card-title">Sotilgan tovarlar ro'yxati</h3>
+            </div>
+          </div>
+          <div id="reportSoldProductsList"></div>
+        </div>
+
+        <div class="card panel-expired">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill red">♻️</span>
+              <h3 class="card-title">Muddati o'tgan (Vazvrat) tovarlar ro'yxati</h3>
+            </div>
+          </div>
+          <div id="reportExpiredProductsList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">🧾</span>
+              <h3 class="card-title">Hisobotdagi reyslar cheklari</h3>
+            </div>
+          </div>
+          <div id="reportsList"></div>
+        </div>
+      </section>
+
+      <!-- 4. MIJOZ QARZLARI -->
+      <section id="tab-debts" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill red">💳</span>
+              <h3 class="card-title">Yangi mijoz qarzi</h3>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>👤 Mijoz nomi</label>
+              <input id="debtName" type="text" placeholder="Masalan: Akmal" />
+            </div>
+            <div>
+              <label>📞 Telefon raqami</label>
+              <input id="debtPhone" type="tel" placeholder="+998 90 123 45 67" />
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:10px;">
+            <div>
+              <label>💰 Qarz summasi (so'm)</label>
+              <input id="debtAmount" type="number" min="0" step="100" placeholder="150000" />
+            </div>
+            <div>
+              <label>🗓️ Qarz bo'lgan sana</label>
+              <input id="debtDate" type="date" />
+            </div>
+            <div>
+              <label>👤 Agentni tanlang</label>
+              <select id="debtAgentSelect"></select>
+            </div>
+          </div>
+          <button style="margin-top:10px;" onclick="addDebt()">➕ Qarzni qo'shish</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">📒</span>
+              <h3 class="card-title">Mijozlar qarzlari</h3>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button class="sm" onclick="openAgentDebtReportModal()">📲 Qarz Hisoboti (Telegram)</button>
+              <div style="width:145px;">
+                <select id="debtFilterAgent" onchange="renderDebts()"></select>
+              </div>
+              <div style="width:145px;">
+                <input id="debtFilterDate" type="date" onchange="renderDebts()" />
+              </div>
+            </div>
+          </div>
+          <div class="stat-box" style="margin-bottom:10px;">
+            <div class="stat-label">💳 Jami qarz summasi</div>
+            <div id="totalDebtSum" class="stat-val" style="color:var(--danger);">0</div>
+          </div>
+          <div id="debtsList"></div>
+        </div>
+      </section>
+
+      <!-- 5. SETTINGS -->
+      <section id="tab-settings" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">🤖</span>
+              <h3 class="card-title">Telegram Bot sozlamalari</h3>
+            </div>
+          </div>
+          <div>
+            <label>🔑 Bot Token (@BotFather dan)</label>
+            <div class="grid-2">
+              <input id="tgBotTokenInput" type="password" placeholder="123456:ABCdef..." onchange="saveTelegramBotToken()" />
+              <button class="secondary" onclick="saveTelegramBotToken()">💾 Tokenni saqlash</button>
+            </div>
+            <div class="muted" style="margin-top:6px;">
+              Agent botga `/start` yuborgach, uning `chat_id` raqamini pastdagi agentga kiriting.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">👤</span>
+              <h3 class="card-title">Agent qo'shish (Telefon va Telegram Chat ID)</h3>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label>👤 Yangi agent ismi</label>
+              <input id="newAgentName" type="text" placeholder="Masalan: Sardor" />
+            </div>
+            <div>
+              <label>📞 Telefon raqami (majburiy)</label>
+              <input id="newAgentPhone" type="tel" placeholder="+998 90 123 45 67" />
+            </div>
+            <div>
+              <label>💬 Telegram Chat ID</label>
+              <input id="newAgentChatId" type="text" placeholder="Masalan: 123456789" />
+            </div>
+          </div>
+          <button style="margin-top:10px;" onclick="addAgent()">➕ Agent qo'shish</button>
+          <div id="agentsList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill">⚙️</span>
+              <h3 class="card-title">Ko'rinish va Xavfsizlik</h3>
+            </div>
+          </div>
+          <div class="grid-2">
+            <button class="secondary" onclick="toggleTheme()">🌓 Qora / Oq rejim</button>
+            <button class="secondary" onclick="lockApp()">🔒 Qulflash</button>
+          </div>
+          <div style="margin-top:12px;">
+            <label>🔑 Yangi PIN-kod</label>
+            <div class="grid-2">
+              <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Yangi PIN" />
+              <button onclick="changePin()">✅ PIN ni yangilash</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="icon-pill red">🗄️</span>
+              <h3 class="card-title">Ma'lumotlar bazasi</h3>
+            </div>
+          </div>
+          <button class="danger" onclick="resetAllData()">🗑️ Barcha ma'lumotlarni tozalash</button>
+        </div>
+      </section>
+    </div>
+
+    <nav class="nav">
+      <button id="nav-reys" class="active" onclick="switchTab('reys')">
+        <span class="nav-ico">🚚</span>
+        <span>Reys</span>
+      </button>
+      <button id="nav-products" onclick="switchTab('products')">
+        <span class="nav-ico">📦</span>
+        <span>Tovarlar</span>
+      </button>
+      <button id="nav-reports" onclick="switchTab('reports')">
+        <span class="nav-ico">📊</span>
+        <span>Hisobot</span>
+      </button>
+      <button id="nav-debts" onclick="switchTab('debts')">
+        <span class="nav-ico">💳</span>
+        <span>Qarzlar</span>
+      </button>
+      <button id="nav-settings" onclick="switchTab('settings')">
+        <span class="nav-ico">⚙️</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- TELEGRAM QARZ HISOBOTI MODALI -->
+  <div id="tgReportModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row-between">
+        <div class="card-title-wrap">
+          <span class="icon-pill">📲</span>
+          <h3 class="card-title">Mijoz Qarz Hisoboti (Telegram)</h3>
+        </div>
+        <button class="sm secondary" onclick="closeTgReportModal()">✖ Yopish</button>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label>🗓️ Dan (ixtiyoriy)</label>
+          <input id="tgDebtFrom" type="date" onchange="rebuildDebtReportMessage()" />
+        </div>
+        <div>
+          <label>🗓️ Gacha (ixtiyoriy)</label>
+          <input id="tgDebtTo" type="date" onchange="rebuildDebtReportMessage()" />
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <button class="sm secondary" onclick="clearTgDebtDates()">🔄 Barcha qolgan qarzlar (sanasiz)</button>
+      </div>
+      <pre id="tgReportText" class="receipt"></pre>
+      <div class="grid-3">
+        <button class="success" onclick="sendTgReportViaBot()">🚀 Bot Yuborish</button>
+        <button class="secondary" onclick="sendTgReportToAgent()">✈️ Telegram</button>
+        <button class="secondary" onclick="copyTgReportText()">📋 Nusxa</button>
+      </div>
+      <div class="muted" style="margin-top:8px;">
+        "Bot Yuborish" ishlashi uchun Settings bo'limida Bot Token va agentning Telegram Chat ID kiritilgan bo'lishi kerak.
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEK MODALI -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row-between">
+        <div class="card-title-wrap">
+          <span class="icon-pill green">🖨️</span>
+          <h3 class="card-title">58mm Bluetooth Chek</h3>
+        </div>
+        <button class="sm secondary" onclick="closeReceiptModal()">✖ Yopish</button>
+      </div>
+      <pre id="receiptText" class="receipt"></pre>
+      <div class="grid-2">
+        <button class="success" onclick="printViaBluetooth()">🖨️ Printerga Yuborish</button>
+        <button class="secondary" onclick="copyReceiptText()">📋 Matnni nusxalash</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'wh_manager_v20';
+    const RECEIPT_WIDTH = 32;
+    const formatDateISO = (dt) => {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+    const todayStr = () => formatDateISO(new Date());
+    const fmtMoney = (n) => Number(n || 0).toLocaleString('uz-UZ') + " so'm";
+    const fmtPrintMoney = (n) => {
+      const num = Math.round(Number(n || 0));
+      return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' sum';
+    };
+    const fmtUnit = (u) => (u === 'kg' ? 'kg' : 'dona');
+
+    const centerLine = (text, width = RECEIPT_WIDTH) => {
+      const s = String(text || '').trim();
+      if (s.length >= width) return s;
+      const pad = Math.floor((width - s.length) / 2);
+      return ' '.repeat(pad) + s;
+    };
+
+    const kvLine = (left, right, width = RECEIPT_WIDTH) => {
+      const l = String(left || '');
+      const r = String(right || '');
+      const spaces = Math.max(1, width - l.length - r.length);
+      return l + ' '.repeat(spaces) + r;
+    };
+
+    const wrapWords = (text, maxLen = RECEIPT_WIDTH) => {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [''];
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        if (!cur) {
+          cur = w;
+        } else if ((cur + ' ' + w).length <= maxLen) {
+          cur += ' ' + w;
+        } else {
+          lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    };
+
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'Сметана 10% 900гр (Стеклянный)', price: 0, unit: 'dona' },
+      { id: 2, name: 'Сметана 20% 350гр (стак) NEW', price: 0, unit: 'dona' },
+      { id: 3, name: 'Йогурт Клубника', price: 0, unit: 'dona' },
+      { id: 4, name: 'Йогурт Банан', price: 0, unit: 'dona' },
+      { id: 5, name: 'Йогурт Персик', price: 0, unit: 'dona' },
+      { id: 6, name: 'Куза каймок 35% 400 гр', price: 0, unit: 'dona' },
+      { id: 7, name: 'Творог нежирный 200гр (пач)', price: 0, unit: 'dona' },
+      { id: 8, name: 'Каймак 35% 180гр (стак)', price: 0, unit: 'dona' },
+      { id: 9, name: 'Кефир 1% 450гр (ПЕТбут)', price: 0, unit: 'dona' },
+      { id: 10, name: 'Кефир 2,5% 450гр (ПЕТбут)', price: 0, unit: 'dona' },
+      { id: 11, name: 'Кефир 2,5% 900гр (ПЕТбут)', price: 0, unit: 'dona' },
+      { id: 12, name: 'Кефир 1% 900гр (ПЕТбут)', price: 0, unit: 'dona' },
+      { id: 13, name: 'Творог 9% (протеин)', price: 0, unit: 'dona' },
+      { id: 14, name: 'Сметана 20% 180гр (стак)', price: 0, unit: 'dona' },
+      { id: 15, name: 'Сир Вакум', price: 0, unit: 'kg' },
+      { id: 16, name: 'Сир Моцарелла', price: 0, unit: 'kg' }
+    ];
+
+    let state = {
+      pin: '1234',
+      dark: false,
+      tgBotToken: '',
+      agents: [{ name: 'Jasur', phone: '', chatId: '' }],
+      products: DEFAULT_PRODUCTS.map((p) => ({ ...p })),
+      drafts: {},
+      confirmedReys: [],
+      debts: []
+    };
+
+    let btCharacteristic = null;
+    let lastReportSummary = null;
+    let reysEditMode = false;
+    let editingConfirmedReysId = null;
+    let currentTgShareUrl = '';
+    let currentDebtReportAgent = '';
+    let currentDebtReportPhone = '';
+    let currentDebtReportChatId = '';
+
+    function normalizeAgentsList(rawAgents) {
+      if (!Array.isArray(rawAgents) || !rawAgents.length) {
+        return [{ name: 'Jasur', phone: '', chatId: '' }];
+      }
+      const mapped = rawAgents
+        .map((a) => {
+          if (typeof a === 'string') {
+            return { name: a.trim(), phone: '', chatId: '' };
+          }
+          if (a && typeof a === 'object') {
+            return {
+              name: String(a.name || '').trim(),
+              phone: String(a.phone || '').trim(),
+              chatId: String(a.chatId || '').trim()
+            };
+          }
+          return null;
+        })
+        .filter((a) => a && a.name);
+      return mapped.length ? mapped : [{ name: 'Jasur', phone: '', chatId: '' }];
+    }
+
+    function getAgentNames() {
+      return state.agents.map((a) => a.name);
+    }
+
+    function getAgentRecord(name) {
+      return state.agents.find((a) => a.name === name) || { name: name || '-', phone: '', chatId: '' };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('wh_manager_v19')
+          || localStorage.getItem('wh_manager_v18')
+          || localStorage.getItem('wh_manager_v17')
+          || localStorage.getItem('wh_manager_v16')
+          || localStorage.getItem('wh_manager_v15')
+          || localStorage.getItem('wh_manager_v14')
+          || localStorage.getItem('wh_manager_v13')
+          || localStorage.getItem('wh_manager_v12')
+          || localStorage.getItem('wh_manager_v11');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+      state.tgBotToken = String(state.tgBotToken || '').trim();
+      state.agents = normalizeAgentsList(state.agents);
+      if (!Array.isArray(state.products)) state.products = DEFAULT_PRODUCTS.map((p) => ({ ...p }));
+      state.products = state.products.map((p) => ({
+        ...p,
+        unit: p.unit === 'kg' ? 'kg' : 'dona'
+      }));
+      if (state.dark) document.body.classList.add('dark');
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function unlockApp() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === state.pin) {
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        initDates();
+        renderAll();
+      } else {
+        document.getElementById('pinError').textContent = "PIN-kod noto'g'ri!";
+      }
+    }
+
+    function lockApp() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    function initDates() {
+      const d = todayStr();
+      if (!document.getElementById('reysDate').value) document.getElementById('reysDate').value = d;
+      if (!document.getElementById('debtDate').value) document.getElementById('debtDate').value = d;
+    }
+
+    function switchTab(tab) {
+      const titles = {
+        reys: '🚚 Reys',
+        products: '📦 Tovarlar',
+        reports: '📊 Hisobot',
+        debts: '💳 Mijoz qarzlari',
+        settings: '⚙️ Settings'
+      };
+      ['reys', 'products', 'reports', 'debts', 'settings'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('headerTitle').textContent = titles[tab] || 'WH Manager';
+      renderAll();
+    }
+
+    function onReysDateChange() {
+      reysEditMode = false;
+      editingConfirmedReysId = null;
+      renderReys();
+    }
+
+    function toggleReysEditMode() {
+      reysEditMode = !reysEditMode;
+      renderReys();
+    }
+
+    function getCurrentDraft() {
+      const d = document.getElementById('reysDate').value || todayStr();
+      const agentNames = getAgentNames();
+      if (!state.drafts[d]) {
+        state.drafts[d] = {
+          agent: agentNames[0] || '',
+          stage: 'morning',
+          quantities: {}
+        };
+      }
+      if (!state.drafts[d].quantities) state.drafts[d].quantities = {};
+      return state.drafts[d];
+    }
+
+    function getLineData(draft, prodId) {
+      if (!draft.quantities[prodId]) {
+        draft.quantities[prodId] = { loaded: 0, fresh: 0, expired: 0 };
+      }
+      return draft.quantities[prodId];
+    }
+
+    function saveCurrentDraft() {
+      const draft = getCurrentDraft();
+      draft.agent = document.getElementById('reysAgentSelect').value;
+      saveState();
+      updateReysTotals();
+    }
+
+    function updateProductQty(prodId, field, val) {
+      const draft = getCurrentDraft();
+      const q = getLineData(draft, prodId);
+      q[field] = Math.max(0, Number(val || 0));
+      saveState();
+      renderReys();
+    }
+
+    function confirmMorningLoading() {
+      const draft = getCurrentDraft();
+      const hasLoaded = state.products.some((p) => Number(getLineData(draft, p.id).loaded || 0) > 0);
+      if (!hasLoaded) {
+        alert('Avval kamida bitta tovarga ertalabki yuklama miqdorini kiriting!');
+        return;
+      }
+      draft.stage = 'evening';
+      reysEditMode = false;
+      saveState();
+      renderReys();
+    }
+
+    function backToMorningStage() {
+      const draft = getCurrentDraft();
+      draft.stage = 'morning';
+      reysEditMode = false;
+      saveState();
+      renderReys();
+    }
+
+    function updateReysTotals() {
+      const draft = getCurrentDraft();
+      let totalLoaded = 0;
+      let totalReturned = 0;
+      let totalSold = 0;
+
+      state.products.forEach((p) => {
+        const q = getLineData(draft, p.id);
+        const price = Number(p.price || 0);
+        const loaded = Number(q.loaded || 0);
+        const fresh = Number(q.fresh || 0);
+        const expired = Number(q.expired || 0);
+        const returnedQty = fresh + expired;
+        const soldQty = Math.max(0, loaded - returnedQty);
+
+        totalLoaded += loaded * price;
+        totalReturned += returnedQty * price;
+        totalSold += soldQty * price;
+      });
+
+      document.getElementById('sumLoaded').textContent = fmtMoney(totalLoaded);
+      document.getElementById('sumReturned').textContent = fmtMoney(totalReturned);
+      document.getElementById('sumSold').textContent = fmtMoney(totalSold);
+      return { totalLoaded, totalReturned, totalSold };
+    }
+
+    function buildReysReceiptText(reysObj) {
+      const sep = '-'.repeat(RECEIPT_WIDTH);
+      const eqSep = '='.repeat(RECEIPT_WIDTH);
+      let expiredSum = 0;
+
+      const linesTxt = (reysObj.items || []).map((item) => {
+        const u = fmtUnit(item.unit);
+        const price = Number(item.price || 0);
+        const loaded = Number(item.loaded || 0);
+        const fresh = Number(item.fresh || 0);
+        const expired = Number(item.expired || 0);
+        const soldQty = Math.max(0, loaded - fresh - expired);
+        const soldAmt = soldQty * price;
+        expiredSum += expired * price;
+
+        const nameBlock = wrapWords(`${item.name} (${u})`, RECEIPT_WIDTH).join('\n');
+        return [
+          nameBlock,
+          `  Yuklangan: ${loaded} ${u}`,
+          `  Sveji:     ${fresh} ${u}`,
+          `  Vazvrat:   ${expired} ${u}`,
+          kvLine(`  Sotuv: ${soldQty} ${u}`, `${soldAmt}`)
+        ].join('\n');
+      }).join(`\n${sep}\n`);
+
+      const soldTotal = Number(reysObj.totalSold || 0);
+      const netProfit = soldTotal - expiredSum;
+
+      return [
+        centerLine('WH MANAGER'),
+        centerLine('REYS CHEKI'),
+        sep,
+        kvLine('Sana:', reysObj.date || '-'),
+        kvLine('Agent:', reysObj.agent || '-'),
+        sep,
+        linesTxt || centerLine('Tovarlar yoq'),
+        eqSep,
+        kvLine('Yuklangan:', fmtPrintMoney(reysObj.totalLoaded)),
+        kvLine('Qaytgan:', fmtPrintMoney(reysObj.totalReturned)),
+        kvLine('Sotuv:', fmtPrintMoney(soldTotal)),
+        kvLine('SOF FOYDA:', fmtPrintMoney(netProfit)),
+        eqSep,
+        centerLine('Rahmat!')
+      ].join('\n');
+    }
+
+    function collectReysItems(draft) {
+      return state.products
+        .map((p) => {
+          const q = getLineData(draft, p.id);
+          return {
+            prodId: p.id,
+            name: p.name,
+            unit: fmtUnit(p.unit),
+            price: Number(p.price || 0),
+            loaded: Number(q.loaded || 0),
+            fresh: Number(q.fresh || 0),
+            expired: Number(q.expired || 0)
+          };
+        })
+        .filter((item) => item.loaded > 0 || item.fresh > 0 || item.expired > 0);
+    }
+
+    function confirmEveningReys() {
+      const d = document.getElementById('reysDate').value || todayStr();
+      const draft = getCurrentDraft();
+      const items = collectReysItems(draft);
+      if (!items.length) {
+        alert('Tasdiqlash uchun tovar ma\'lumotlari kiriting!');
+        return;
+      }
+      const totals = updateReysTotals();
+      const record = {
+        id: editingConfirmedReysId || Date.now(),
+        date: d,
+        agent: document.getElementById('reysAgentSelect').value || draft.agent || '-',
+        totalLoaded: totals.totalLoaded,
+        totalReturned: totals.totalReturned,
+        totalSold: totals.totalSold,
+        items
+      };
+
+      if (editingConfirmedReysId) {
+        const idx = state.confirmedReys.findIndex((r) => r.id === editingConfirmedReysId);
+        if (idx !== -1) {
+          state.confirmedReys[idx] = record;
+        } else {
+          state.confirmedReys.unshift(record);
+        }
+        editingConfirmedReysId = null;
+      } else {
+        state.confirmedReys.unshift(record);
+      }
+
+      reysEditMode = false;
+      saveState();
+      alert('Kechqurungi reys saqlandi! Chek tayyor.');
+      openReceiptModal(buildReysReceiptText(record));
+      renderReys();
+      renderReports();
+    }
+
+    function editConfirmedReys(id) {
+      const rec = state.confirmedReys.find((r) => r.id === id);
+      if (!rec) return;
+      if (!confirm(`${rec.date} (${rec.agent || '-'}) reysini tahrirlash uchun ochasizmi?`)) return;
+
+      document.getElementById('reysDate').value = rec.date;
+      const quantities = {};
+      (rec.items || []).forEach((it) => {
+        let prod = state.products.find((p) => p.id === it.prodId || p.name === it.name);
+        if (!prod) {
+          prod = {
+            id: it.prodId || Date.now() + Math.floor(Math.random() * 1000),
+            name: it.name,
+            price: Number(it.price || 0),
+            unit: fmtUnit(it.unit)
+          };
+          state.products.push(prod);
+        }
+        quantities[prod.id] = {
+          loaded: Number(it.loaded || 0),
+          fresh: Number(it.fresh || 0),
+          expired: Number(it.expired || 0)
+        };
+      });
+
+      state.drafts[rec.date] = {
+        agent: rec.agent || getAgentNames()[0] || '',
+        stage: 'evening',
+        quantities
+      };
+      editingConfirmedReysId = rec.id;
+      reysEditMode = true;
+      saveState();
+      switchTab('reys');
+    }
+
+    function openReysReceipt() {
+      const d = document.getElementById('reysDate').value || todayStr();
+      const draft = getCurrentDraft();
+      const totals = updateReysTotals();
+      const previewObj = {
+        date: d,
+        agent: document.getElementById('reysAgentSelect').value || draft.agent || '-',
+        totalLoaded: totals.totalLoaded,
+        totalReturned: totals.totalReturned,
+        totalSold: totals.totalSold,
+        items: collectReysItems(draft)
+      };
+      openReceiptModal(buildReysReceiptText(previewObj));
+    }
+
+    function renderReys() {
+      const draft = getCurrentDraft();
+      const agentNames = getAgentNames();
+
+      const agentSel = document.getElementById('reysAgentSelect');
+      const allAgents = agentNames.includes(draft.agent) || !draft.agent
+        ? agentNames
+        : [draft.agent, ...agentNames];
+      agentSel.innerHTML = allAgents.map((a) => `<option value="${a}" ${a === draft.agent ? 'selected' : ''}>👤 ${a}</option>`).join('');
+
+      const isEvening = draft.stage === 'evening';
+      const reysTabActive = !document.getElementById('tab-reys').classList.contains('hidden');
+      const badge = document.getElementById('reysStageBadge');
+      badge.textContent = isEvening
+        ? (reysEditMode ? '✏️ Tahrirlash rejimi' : '🌆 Kechqurun: Sveji va Vazvrat')
+        : '🌅 Ertalabki yuklama';
+      badge.className = 'stage-badge' + (isEvening && !reysEditMode ? ' evening' : '');
+
+      document.getElementById('reysListTitle').textContent = isEvening
+        ? (reysEditMode ? "Tovarlarni tahrirlash (Yuklangan / Sveji / Vazvrat)" : "Kechqurungi qaytuv (Avval Sveji, keyin Vazvrat)")
+        : "Ertalab yuklanadigan tovarlar ro'yxati";
+
+      const editBtn = document.getElementById('toggleReysEditBtn');
+      editBtn.classList.toggle('hidden', !isEvening);
+      if (isEvening) {
+        editBtn.textContent = reysEditMode ? '✅ Saqlash' : '✏️ Tahrir';
+        editBtn.className = reysEditMode ? 'sm success' : 'sm secondary';
+      }
+
+      document.getElementById('reysEditNotice').classList.toggle('hidden', !(isEvening && reysEditMode));
+      document.getElementById('backToMorningBtn').classList.toggle('hidden', !isEvening);
+      document.getElementById('morningBottomDock').classList.toggle('hidden', isEvening || !reysTabActive);
+      document.getElementById('eveningSummaryCard').classList.toggle('hidden', !isEvening);
+
+      const confirmBtn = document.getElementById('confirmEveningBtn');
+      if (confirmBtn) {
+        confirmBtn.textContent = editingConfirmedReysId
+          ? '✅ Tahrirni Saqlash va Tasdiqlash'
+          : '✅ Kechqurunni Tasdiqlash';
+      }
+
+      const listEl = document.getElementById('reysItemsList');
+      if (!state.products.length) {
+        listEl.innerHTML = `<div class="muted">Avval "Tovarlar" bo'limidan tovar qo'shing — ular shu ro'yxatda paydo bo'ladi.</div>`;
+        updateReysTotals();
+        return;
+      }
+
+      listEl.innerHTML = state.products.map((p) => {
+        const q = getLineData(draft, p.id);
+        const u = fmtUnit(p.unit);
+        const stepAttr = u === 'kg' ? '0.1' : '1';
+        const price = Number(p.price || 0);
+        const soldQty = Math.max(0, Number(q.loaded || 0) - Number(q.fresh || 0) - Number(q.expired || 0));
+
+        if (!isEvening) {
+          return `
+            <div class="item-row row-between">
+              <div>
+                <strong>📦 ${p.name}</strong>
+                <div class="muted">💰 ${fmtMoney(price)} • Birlik: <strong>${u}</strong></div>
+              </div>
+              <div style="width:125px;">
+                <label>📥 Yuklangan (${u})</label>
+                <input type="number" min="0" step="${stepAttr}" value="${q.loaded}" onchange="updateProductQty(${p.id}, 'loaded', this.value)" />
+              </div>
+            </div>`;
+        }
+
+        if (reysEditMode) {
+          return `
+            <div class="item-row editing-highlight">
+              <div class="row-between">
+                <div>
+                  <strong>📦 ${p.name}</strong>
+                  <div class="muted">💵 Sotuv: <strong>${soldQty} ${u} (${fmtMoney(soldQty * price)})</strong></div>
+                </div>
+              </div>
+              <div class="qty-grid three">
+                <div class="qty-box loaded">
+                  <label>📥 Yuklangan (${u})</label>
+                  <input type="number" min="0" step="${stepAttr}" value="${q.loaded}" onchange="updateProductQty(${p.id}, 'loaded', this.value)" />
+                </div>
+                <div class="qty-box fresh">
+                  <label>✨ Sveji (${u})</label>
+                  <input type="number" min="0" step="${stepAttr}" value="${q.fresh}" onchange="updateProductQty(${p.id}, 'fresh', this.value)" />
+                </div>
+                <div class="qty-box expired">
+                  <label>♻️ Vazvrat (${u})</label>
+                  <input type="number" min="0" step="${stepAttr}" value="${q.expired}" onchange="updateProductQty(${p.id}, 'expired', this.value)" />
+                </div>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="item-row">
+            <div class="row-between">
+              <div>
+                <strong>📦 ${p.name}</strong>
+                <div class="muted">📥 Yuklangan: <strong>${q.loaded} ${u}</strong> • 💵 Sotuv: <strong>${soldQty} ${u} (${fmtMoney(soldQty * price)})</strong></div>
+              </div>
+            </div>
+            <div class="qty-grid">
+              <div class="qty-box fresh">
+                <label>✨ 1. Sveji (${u})</label>
+                <input type="number" min="0" step="${stepAttr}" value="${q.fresh}" onchange="updateProductQty(${p.id}, 'fresh', this.value)" />
+              </div>
+              <div class="qty-box expired">
+                <label>♻️ 2. Vazvrat (${u})</label>
+                <input type="number" min="0" step="${stepAttr}" value="${q.expired}" onchange="updateProductQty(${p.id}, 'expired', this.value)" />
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      updateReysTotals();
+    }
+
+    function getAllKnownAgents() {
+      const extraAgents = [
+        ...state.confirmedReys.map((r) => r.agent),
+        ...state.debts.map((d) => d.agent)
+      ].filter(Boolean);
+      return Array.from(new Set([...getAgentNames(), ...extraAgents]));
+    }
+
+    function syncAgentSelects() {
+      const agentNames = getAgentNames();
+      const allAgents = getAllKnownAgents();
+
+      const debtSel = document.getElementById('debtAgentSelect');
+      if (debtSel) {
+        const prev = debtSel.value;
+        debtSel.innerHTML = agentNames
+          .map((a) => `<option value="${a}">👤 ${a}</option>`)
+          .join('');
+        if (prev && Array.from(debtSel.options).some((o) => o.value === prev)) {
+          debtSel.value = prev;
+        }
+      }
+
+      const debtFilterSel = document.getElementById('debtFilterAgent');
+      if (debtFilterSel) {
+        const prevFilter = debtFilterSel.value;
+        debtFilterSel.innerHTML =
+          `<option value="">👥 Barcha agentlar</option>` +
+          allAgents.map((a) => `<option value="${a}">👤 ${a}</option>`).join('');
+        if (prevFilter && Array.from(debtFilterSel.options).some((o) => o.value === prevFilter)) {
+          debtFilterSel.value = prevFilter;
+        }
+      }
+
+      const repSel = document.getElementById('reportAgentFilter');
+      if (repSel) {
+        const prevRep = repSel.value;
+        repSel.innerHTML =
+          `<option value="">👥 Barcha agentlar</option>` +
+          allAgents.map((a) => `<option value="${a}">${a}</option>`).join('');
+        if (prevRep && Array.from(repSel.options).some((o) => o.value === prevRep)) {
+          repSel.value = prevRep;
+        }
+      }
+    }
+
+    function saveTelegramBotToken() {
+      const inp = document.getElementById('tgBotTokenInput');
+      if (!inp) return;
+      state.tgBotToken = inp.value.trim();
+      saveState();
+      alert('Telegram Bot Token saqlandi!');
+    }
+
+    function addAgent() {
+      const name = document.getElementById('newAgentName').value.trim();
+      const phone = document.getElementById('newAgentPhone').value.trim();
+      const chatId = document.getElementById('newAgentChatId').value.trim();
+      if (!name) {
+        alert('Agent ismini kiriting!');
+        return;
+      }
+      if (!phone) {
+        alert('Agent telefon raqamini kiriting! (Mijoz qarz hisobotini yuborish uchun kerak)');
+        document.getElementById('newAgentPhone').focus();
+        return;
+      }
+      const existing = state.agents.find((a) => a.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.phone = phone;
+        if (chatId) existing.chatId = chatId;
+      } else {
+        state.agents.push({ name, phone, chatId });
+      }
+      const draft = getCurrentDraft();
+      if (!draft.agent) draft.agent = name;
+      document.getElementById('newAgentName').value = '';
+      document.getElementById('newAgentPhone').value = '';
+      document.getElementById('newAgentChatId').value = '';
+      saveState();
+      renderAgents();
+      renderReys();
+      renderDebts();
+      renderReports();
+    }
+
+    function editAgentPhone(name) {
+      const ag = getAgentRecord(name);
+      const nextPhone = prompt(`"${name}" agenti uchun telefon raqamini kiriting:`, ag.phone || '+998 ');
+      if (nextPhone === null) return;
+      const clean = nextPhone.trim();
+      if (!clean) {
+        alert('Telefon raqami bo\'sh bo\'lmasligi kerak!');
+        return;
+      }
+      const found = state.agents.find((a) => a.name === name);
+      if (found) {
+        found.phone = clean;
+      } else {
+        state.agents.push({ name, phone: clean, chatId: '' });
+      }
+      saveState();
+      renderAgents();
+      renderDebts();
+    }
+
+    function editAgentChatId(name) {
+      const ag = getAgentRecord(name);
+      const nextChat = prompt(`"${name}" agenti uchun Telegram Chat ID kiriting (botga /start bosgan akkaunt ID si):`, ag.chatId || '');
+      if (nextChat === null) return;
+      const clean = nextChat.trim();
+      const found = state.agents.find((a) => a.name === name);
+      if (found) {
+        found.chatId = clean;
+      } else {
+        state.agents.push({ name, phone: '', chatId: clean });
+      }
+      saveState();
+      renderAgents();
+    }
+
+    function deleteAgent(name) {
+      if (!confirm(`"${name}" agentni ro'yxatdan o'chirishni tasdiqlaysizmi?`)) return;
+      if (state.agents.length <= 1) {
+        alert('Kamida bitta agent qolishi kerak!');
+        return;
+      }
+      state.agents = state.agents.filter((a) => a.name !== name);
+      saveState();
+      renderAgents();
+      renderReys();
+      renderDebts();
+      renderReports();
+    }
+
+    function renderAgents() {
+      const tokenInp = document.getElementById('tgBotTokenInput');
+      if (tokenInp && document.activeElement !== tokenInp) {
+        tokenInp.value = state.tgBotToken || '';
+      }
+      const el = document.getElementById('agentsList');
+      el.innerHTML = state.agents.map((a) => `
+        <div class="item-row row-between">
+          <div>
+            <strong>👤 ${a.name}</strong>
+            <div class="muted">📞 ${a.phone ? a.phone : "Telefon raqam kiritilmagan"} • 💬 Chat ID: <strong>${a.chatId || "yo'q"}</strong></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="sm secondary" onclick="editAgentPhone('${a.name.replace(/'/g, "\\'")}')">📞 Tel</button>
+            <button class="sm secondary" onclick="editAgentChatId('${a.name.replace(/'/g, "\\'")}')">💬 Chat ID</button>
+            <button class="sm danger" onclick="deleteAgent('${a.name.replace(/'/g, "\\'")}')">🗑️ O'chirish</button>
+          </div>
+        </div>`).join('');
+      syncAgentSelects();
+    }
+
+    function saveProduct() {
+      const idVal = document.getElementById('editProdId').value;
+      const name = document.getElementById('prodName').value.trim();
+      const price = Number(document.getElementById('prodPrice').value);
+      const unit = fmtUnit(document.getElementById('prodUnit').value);
+
+      if (!name || price < 0 || Number.isNaN(price)) {
+        alert('Tovar nomi va narxini kiriting!');
+        return;
+      }
+      if (idVal) {
+        const item = state.products.find((p) => p.id === Number(idVal));
+        if (item) { item.name = name; item.price = price; item.unit = unit; }
+      } else {
+        state.products.push({ id: Date.now(), name, price, unit });
+      }
+      saveState();
+      clearProductForm();
+      renderProducts();
+      renderReys();
+    }
+
+    function editProduct(id) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      if (!confirm(`"${p.name}" tovarini tahrirlashni tasdiqlaysizmi?`)) return;
+      document.getElementById('editProdId').value = p.id;
+      document.getElementById('prodName').value = p.name;
+      document.getElementById('prodPrice').value = p.price;
+      document.getElementById('prodUnit').value = fmtUnit(p.unit);
+      document.getElementById('prodPrice').focus();
+    }
+
+    function deleteProduct(id) {
+      const p = state.products.find((x) => x.id === id);
+      const label = p ? `"${p.name}" tovarini` : 'Ushbu tovarni';
+      if (!confirm(`${label} o'chirishni tasdiqlaysizmi?`)) return;
+      state.products = state.products.filter((x) => x.id !== id);
+      saveState();
+      renderProducts();
+      renderReys();
+    }
+
+    function clearProductForm() {
+      document.getElementById('editProdId').value = '';
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodPrice').value = '';
+      document.getElementById('prodUnit').value = 'dona';
+    }
+
+    function renderProducts() {
+      const el = document.getElementById('productsList');
+      if (!state.products.length) {
+        el.innerHTML = `<div class="muted">Tovarlar yo'q.</div>`;
+        return;
+      }
+      el.innerHTML = state.products.map((p) => {
+        const u = fmtUnit(p.unit);
+        return `
+          <div class="item-row row-between">
+            <div>
+              <strong>📦 ${p.name}</strong>
+              <div class="muted">💰 ${fmtMoney(p.price)} / <strong>${u}</strong></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="sm secondary" onclick="editProduct(${p.id})">✏️ Tahrir</button>
+              <button class="sm danger" onclick="deleteProduct(${p.id})">🗑️ O'chirish</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function setQuickRange(mode) {
+      const now = new Date();
+      const toStr = formatDateISO(now);
+      let fromDt = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (mode === 'week') {
+        fromDt.setDate(fromDt.getDate() - 6);
+      } else if (mode === 'month') {
+        fromDt.setDate(fromDt.getDate() - 29);
+      } else if (mode === 'mid15') {
+        if (now.getDate() >= 15) {
+          fromDt = new Date(now.getFullYear(), now.getMonth(), 15);
+        } else {
+          fromDt = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+        }
+      }
+
+      document.getElementById('reportDateFrom').value = formatDateISO(fromDt);
+      document.getElementById('reportDateTo').value = toStr;
+      renderReports();
+    }
+
+    function resetReportFilters() {
+      document.getElementById('reportAgentFilter').value = '';
+      document.getElementById('reportDateFrom').value = '';
+      document.getElementById('reportDateTo').value = '';
+      renderReports();
+    }
+
+    function updateReportPrintButtonState(hasSelection) {
+      const btn = document.getElementById('reportPrintBtn');
+      if (!btn) return;
+      btn.classList.toggle('lit', Boolean(hasSelection));
+    }
+
+    function openFilteredReportReceipt() {
+      const agentFilter = document.getElementById('reportAgentFilter').value;
+      const fromDate = document.getElementById('reportDateFrom').value;
+      const toDate = document.getElementById('reportDateTo').value;
+
+      if (!agentFilter && !fromDate && !toDate) {
+        alert("Avval agent yoki vaqt oralig'ini tanlang!");
+        return;
+      }
+
+      const sep = '-'.repeat(RECEIPT_WIDTH);
+      const eqSep = '='.repeat(RECEIPT_WIDTH);
+      const summary = lastReportSummary || {};
+      const periodText = fromDate || toDate
+        ? `${fromDate || '...'} - ${toDate || '...'}`
+        : 'Barcha sanalar';
+
+      const soldLines = (summary.soldItems || []).length
+        ? summary.soldItems.map((it) => [
+            wrapWords(it.name, RECEIPT_WIDTH).join('\n'),
+            kvLine(`  Sotuv: ${it.qty} ${it.unit}`, fmtPrintMoney(it.amount))
+          ].join('\n')).join(`\n${sep}\n`)
+        : centerLine('Sotilgan tovarlar yoq');
+
+      const expiredLines = (summary.expiredItems || []).length
+        ? summary.expiredItems.map((it) => [
+            wrapWords(it.name, RECEIPT_WIDTH).join('\n'),
+            kvLine(`  Vazvrat: ${it.qty} ${it.unit}`, fmtPrintMoney(it.amount))
+          ].join('\n')).join(`\n${sep}\n`)
+        : centerLine('Vazvrat tovarlar yoq');
+
+      const receipt = [
+        centerLine('WH MANAGER'),
+        centerLine('HISOBOT CHEKI'),
+        sep,
+        kvLine('Agent:', agentFilter || 'Barcha'),
+        kvLine('Reys:', `${summary.reysCount || 0} ta`),
+        ...wrapWords(`Davr: ${periodText}`, RECEIPT_WIDTH),
+        eqSep,
+        kvLine('Sotilgan:', fmtPrintMoney(summary.totalSoldAmount || 0)),
+        kvLine('Vazvrat:', fmtPrintMoney(summary.totalExpiredAmount || 0)),
+        kvLine('SOF FOYDA:', fmtPrintMoney(summary.netProfit || 0)),
+        kvLine('Qarzlar:', fmtPrintMoney(summary.debtsSum || 0)),
+        sep,
+        centerLine('SOTILGAN TOVARLAR'),
+        sep,
+        soldLines,
+        sep,
+        centerLine('VAZVRAT TOVARLAR'),
+        sep,
+        expiredLines,
+        eqSep,
+        centerLine('Rahmat!')
+      ].join('\n');
+
+      openReceiptModal(receipt);
+    }
+
+    function deleteConfirmedReys(id) {
+      const rec = state.confirmedReys.find((r) => r.id === id);
+      const label = rec ? `${rec.date} (${rec.agent || '-'}) reys chekini` : 'Ushbu reys chekini';
+      if (!confirm(`${label} o'chirishni tasdiqlaysizmi?`)) return;
+      state.confirmedReys = state.confirmedReys.filter((r) => r.id !== id);
+      saveState();
+      renderReports();
+    }
+
+    function renderReports() {
+      syncAgentSelects();
+      const agentFilter = document.getElementById('reportAgentFilter').value;
+      const fromDate = document.getElementById('reportDateFrom').value;
+      const toDate = document.getElementById('reportDateTo').value;
+
+      updateReportPrintButtonState(Boolean(agentFilter || fromDate || toDate));
+
+      const list = state.confirmedReys.filter((r) => {
+        if (agentFilter && (r.agent || '') !== agentFilter) return false;
+        if (fromDate && r.date < fromDate) return false;
+        if (toDate && r.date > toDate) return false;
+        return true;
+      });
+
+      const filteredDebts = state.debts.filter((d) => {
+        if (agentFilter && (d.agent || '') !== agentFilter) return false;
+        if (fromDate && d.date < fromDate) return false;
+        if (toDate && d.date > toDate) return false;
+        return true;
+      });
+      const debtsSum = filteredDebts.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      document.getElementById('repDebtsSum').textContent = fmtMoney(debtsSum);
+
+      const soldMap = new Map();
+      const expiredMap = new Map();
+      let totalSoldAmount = 0;
+      let totalExpiredAmount = 0;
+
+      list.forEach((r) => {
+        (r.items || []).forEach((it) => {
+          const price = Number(it.price || 0);
+          const u = fmtUnit(it.unit);
+          const loaded = Number(it.loaded || 0);
+          const fresh = Number(it.fresh || 0);
+          const expiredQty = Number(it.expired || 0);
+          const soldQty = Math.max(0, loaded - fresh - expiredQty);
+          const key = `${it.name || 'Tovar'}__${u}`;
+
+          if (soldQty > 0) {
+            const lineSold = soldQty * price;
+            totalSoldAmount += lineSold;
+            const cur = soldMap.get(key) || { name: it.name || 'Tovar', unit: u, qty: 0, amount: 0 };
+            cur.qty += soldQty;
+            cur.amount += lineSold;
+            soldMap.set(key, cur);
+          }
+
+          if (expiredQty > 0) {
+            const lineExp = expiredQty * price;
+            totalExpiredAmount += lineExp;
+            const curEx = expiredMap.get(key) || { name: it.name || 'Tovar', unit: u, qty: 0, amount: 0 };
+            curEx.qty += expiredQty;
+            curEx.amount += lineExp;
+            expiredMap.set(key, curEx);
+          }
+        });
+      });
+
+      const netProfit = totalSoldAmount - totalExpiredAmount;
+      const heroBox = document.getElementById('netProfitBox');
+      heroBox.classList.toggle('negative', netProfit < 0);
+      document.getElementById('repNetProfit').textContent = fmtMoney(netProfit);
+      document.getElementById('repProfitFormula').textContent =
+        `Sotilgan: ${fmtMoney(totalSoldAmount)} − Vazvrat: ${fmtMoney(totalExpiredAmount)}`;
+
+      const soldListEl = document.getElementById('reportSoldProductsList');
+      const soldArr = Array.from(soldMap.values());
+      soldListEl.innerHTML = soldArr.length
+        ? soldArr.map((row) => `
+            <div class="item-row row-between">
+              <div>
+                <strong>📦 ${row.name}</strong>
+                <div class="muted">Sotilgan miqdor: <strong>${row.qty} ${row.unit}</strong></div>
+              </div>
+              <strong style="color:var(--success);">${fmtMoney(row.amount)}</strong>
+            </div>`).join('')
+        : `<div class="muted">Sotilgan tovarlar topilmadi.</div>`;
+
+      const expiredListEl = document.getElementById('reportExpiredProductsList');
+      const expiredArr = Array.from(expiredMap.values());
+      expiredListEl.innerHTML = expiredArr.length
+        ? expiredArr.map((row) => `
+            <div class="item-row row-between">
+              <div>
+                <strong>♻️ ${row.name}</strong>
+                <div class="muted">Muddati o'tgan (vazvrat): <strong>${row.qty} ${row.unit}</strong></div>
+              </div>
+              <strong style="color:var(--danger);">${fmtMoney(row.amount)}</strong>
+            </div>`).join('')
+        : `<div class="muted">Muddati o'tgan (vazvrat) tovarlar topilmadi.</div>`;
+
+      lastReportSummary = {
+        reysCount: list.length,
+        totalSoldAmount,
+        totalExpiredAmount,
+        netProfit,
+        debtsSum,
+        soldItems: soldArr,
+        expiredItems: expiredArr
+      };
+
+      const el = document.getElementById('reportsList');
+      if (!list.length) {
+        el.innerHTML = `<div class="muted">Tanlangan filtr bo'yicha reyslar topilmadi.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((r) => {
+        const rExp = (r.items || []).reduce((s, it) => s + Number(it.expired || 0) * Number(it.price || 0), 0);
+        const rProfit = Number(r.totalSold || 0) - rExp;
+        return `
+          <div class="item-row">
+            <div class="row-between">
+              <strong>📅 ${r.date} — 👤 ${r.agent || '-'}</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="sm secondary" onclick="editConfirmedReys(${r.id})">✏️ Tahrir</button>
+                <button class="sm warning" onclick='openReceiptModal(buildReysReceiptText(${JSON.stringify(r)}))'>🖨️ Chek</button>
+                <button class="sm danger" onclick="deleteConfirmedReys(${r.id})">🗑️ O'chirish</button>
+              </div>
+            </div>
+            <div class="muted" style="margin-top:4px;">
+              💎 Sof foyda: <strong>${fmtMoney(rProfit)}</strong>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function addDebt() {
+      const name = document.getElementById('debtName').value.trim();
+      const phone = document.getElementById('debtPhone').value.trim();
+      const amount = Number(document.getElementById('debtAmount').value);
+      const date = document.getElementById('debtDate').value || todayStr();
+      const agent = document.getElementById('debtAgentSelect').value || getAgentNames()[0] || '-';
+
+      if (!name || amount <= 0) {
+        alert('Mijoz ismi va qarz summasini kiriting!');
+        return;
+      }
+      state.debts.unshift({ id: Date.now(), name, phone, amount, date, agent });
+      saveState();
+      document.getElementById('debtName').value = '';
+      document.getElementById('debtPhone').value = '';
+      document.getElementById('debtAmount').value = '';
+      renderDebts();
+      renderReports();
+    }
+
+    function payPartialDebt(id) {
+      const d = state.debts.find((x) => x.id === id);
+      if (!d) return;
+      const input = prompt(`${d.name} qarzi: ${d.amount} so'm.\nQancha to'lov qildi?`, '');
+      if (input === null) return;
+      const paid = Number(input);
+      if (isNaN(paid) || paid <= 0) {
+        alert('To\'g\'ri summa kiriting!');
+        return;
+      }
+      d.amount = Math.max(0, Number(d.amount) - paid);
+      saveState();
+      renderDebts();
+      renderReports();
+    }
+
+    function payFullDebt(id) {
+      const d = state.debts.find((x) => x.id === id);
+      if (!d) return;
+      d.amount = 0;
+      saveState();
+      renderDebts();
+      renderReports();
+    }
+
+    function openDebtReceipt(id) {
+      const d = state.debts.find((x) => x.id === id);
+      if (!d) return;
+      const sep = '-'.repeat(RECEIPT_WIDTH);
+      const eqSep = '='.repeat(RECEIPT_WIDTH);
+      const txt = [
+        centerLine('WH MANAGER'),
+        centerLine('MIJOZ QARZ CHEKI'),
+        sep,
+        kvLine('Sana:', d.date || '-'),
+        kvLine('Agent:', d.agent || '-'),
+        ...wrapWords(`Mijoz: ${d.name || '-'}`, RECEIPT_WIDTH),
+        kvLine('Tel:', d.phone || '-'),
+        eqSep,
+        kvLine('QARZ:', fmtPrintMoney(d.amount)),
+        eqSep,
+        centerLine('Rahmat!')
+      ].join('\n');
+      openReceiptModal(txt);
+    }
+
+    function openAgentDebtReportModal() {
+      const selectedAgent = document.getElementById('debtFilterAgent').value || getAgentNames()[0] || '';
+      if (!selectedAgent) {
+        alert('Avval agent tanlang!');
+        return;
+      }
+      const agRec = getAgentRecord(selectedAgent);
+      if (!agRec.phone) {
+        const enterPhone = prompt(`"${selectedAgent}" agenti uchun telefon raqami kiritilmagan. Raqamni kiriting:`, '+998 ');
+        if (!enterPhone || !enterPhone.trim()) {
+          alert('Agent telefon raqami kiritilmasa hisobot yuborib bo\'lmaydi!');
+          return;
+        }
+        const found = state.agents.find((a) => a.name === selectedAgent);
+        if (found) found.phone = enterPhone.trim();
+        else state.agents.push({ name: selectedAgent, phone: enterPhone.trim(), chatId: '' });
+        agRec.phone = enterPhone.trim();
+        saveState();
+        renderAgents();
+      }
+
+      currentDebtReportAgent = selectedAgent;
+      currentDebtReportPhone = agRec.phone;
+      currentDebtReportChatId = agRec.chatId || '';
+      document.getElementById('tgDebtFrom').value = document.getElementById('debtFilterDate').value || '';
+      document.getElementById('tgDebtTo').value = '';
+      rebuildDebtReportMessage();
+      document.getElementById('tgReportModal').classList.add('open');
+    }
+
+    function clearTgDebtDates() {
+      document.getElementById('tgDebtFrom').value = '';
+      document.getElementById('tgDebtTo').value = '';
+      rebuildDebtReportMessage();
+    }
+
+    function rebuildDebtReportMessage() {
+      const fromDate = document.getElementById('tgDebtFrom').value;
+      const toDate = document.getElementById('tgDebtTo').value;
+      const agRec = getAgentRecord(currentDebtReportAgent);
+      currentDebtReportChatId = agRec.chatId || '';
+
+      const filtered = state.debts.filter((d) => {
+        if ((d.agent || '') !== currentDebtReportAgent) return false;
+        if (Number(d.amount || 0) <= 0) return false;
+        if (fromDate && (!d.date || d.date < fromDate)) return false;
+        if (toDate && (!d.date || d.date > toDate)) return false;
+        return true;
+      });
+
+      const totalSum = filtered.reduce((s, d) => s + Number(d.amount || 0), 0);
+      const periodLabel = (fromDate || toDate)
+        ? `${fromDate || '...'} — ${toDate || '...'}`
+        : 'Barcha qoldiq qarzlar';
+
+      const lines = filtered.length
+        ? filtered.map((d, idx) =>
+            `${idx + 1}. ${d.name} (${d.date || '-'}) — ${fmtMoney(d.amount)}${d.phone ? ` [${d.phone}]` : ''}`
+          ).join('\n')
+        : "Tanlangan shart bo'yicha faol qarzlar topilmadi.";
+
+      const msg = [
+        `💳 MIJOZ QARZLARI HISOBOTI`,
+        `👤 Agent: ${currentDebtReportAgent}`,
+        `📞 Tel: ${currentDebtReportPhone}`,
+        `🗓️ Davr: ${periodLabel}`,
+        `--------------------------------`,
+        lines,
+        `--------------------------------`,
+        `💰 Jami qoldiq qarz: ${fmtMoney(totalSum)}`
+      ].join('\n');
+
+      const digitsPhone = currentDebtReportPhone.replace(/[^\d]/g, '');
+      currentTgShareUrl = digitsPhone
+        ? `https://t.me/+${digitsPhone}?text=${encodeURIComponent(msg)}`
+        : `https://t.me/share/url?url=&text=${encodeURIComponent(msg)}`;
+
+      document.getElementById('tgReportText').textContent = msg;
+    }
+
+    async function sendTgReportViaBot() {
+      const token = (state.tgBotToken || '').trim();
+      const chatId = (currentDebtReportChatId || '').trim();
+      const text = document.getElementById('tgReportText').textContent;
+
+      if (!token || !chatId) {
+        alert("Bot orqali yuborish uchun Settings bo'limida Bot Token va agentning Telegram Chat ID sini kiriting!");
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          alert(`Hisobot "${currentDebtReportAgent}" agentga Telegram bot orqali yuborildi!`);
+        } else {
+          alert(`Telegram Bot xatosi: ${data.description || 'Yuborib bo\'lmadi'}`);
+        }
+      } catch (err) {
+        alert(`Tarmoq xatosi: ${err.message || err}`);
+      }
+    }
+
+    function closeTgReportModal() {
+      document.getElementById('tgReportModal').classList.remove('open');
+    }
+
+    function sendTgReportToAgent() {
+      if (!currentTgShareUrl) return;
+      window.open(currentTgShareUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyTgReportText() {
+      const txt = document.getElementById('tgReportText').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => alert('Hisobot matni nusxalandi!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Hisobot matni nusxalandi!');
+      }
+    }
+
+    function renderDebts() {
+      syncAgentSelects();
+      const fDate = document.getElementById('debtFilterDate').value;
+      const fAgent = document.getElementById('debtFilterAgent').value;
+      const list = state.debts.filter((d) => {
+        if (fDate && d.date !== fDate) return false;
+        if (fAgent && (d.agent || '') !== fAgent) return false;
+        return true;
+      });
+      const activeSum = list.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      document.getElementById('totalDebtSum').textContent = fmtMoney(activeSum);
+
+      const el = document.getElementById('debtsList');
+      if (!list.length) {
+        el.innerHTML = `<div class="muted">Qarz yozuvlari topilmadi.</div>`;
+        return;
+      }
+      el.innerHTML = list.map((d) => `
+        <div class="item-row">
+          <div class="row-between">
+            <div>
+              <strong>👤 ${d.name}</strong> <span class="muted">(${d.date})</span>
+              <div class="muted">👤 Agent: <strong>${d.agent || '-'}</strong> • 📞 ${d.phone || '-'}</div>
+            </div>
+            <strong style="color:${Number(d.amount) > 0 ? 'var(--danger)' : 'var(--success)'};">
+              ${fmtMoney(d.amount)}
+            </strong>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button class="sm secondary" onclick="payPartialDebt(${d.id})">➖ Qisman</button>
+            <button class="sm success" onclick="payFullDebt(${d.id})">✅ To'liq (0)</button>
+            <button class="sm warning" onclick="openDebtReceipt(${d.id})">🖨️ BT Chek</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.body.classList.toggle('dark', state.dark);
+      saveState();
+    }
+
+    function changePin() {
+      const np = document.getElementById('newPinInput').value.trim();
+      if (np.length < 4) {
+        alert('PIN kamida 4 ta belgidan iborat bo\'lsin!');
+        return;
+      }
+      state.pin = np;
+      document.getElementById('newPinInput').value = '';
+      saveState();
+      alert('PIN-kod yangilandi!');
+    }
+
+    function resetAllData() {
+      if (!confirm('Barcha ma\'lumotlar o\'chirilsinmi?')) return;
+      ['wh_manager_v20', 'wh_manager_v19', 'wh_manager_v18', 'wh_manager_v17', 'wh_manager_v16', 'wh_manager_v15', 'wh_manager_v14', 'wh_manager_v13', 'wh_manager_v12', 'wh_manager_v11'].forEach((k) => localStorage.removeItem(k));
+      location.reload();
+    }
+
+    // 58MM BLUETOOTH TERMAL PRINTER (ASCII + TRANSLIT)
+    function translitForPrinter(str) {
+      const map = {
+        'А': 'A', 'Б': 'B', 'В': 'V', 'Г': 'G', 'Д': 'D', 'Е': 'E', 'Ё': 'Yo',
+        'Ж': 'J', 'З': 'Z', 'И': 'I', 'Й': 'Y', 'К': 'K', 'Л': 'L', 'М': 'M',
+        'Н': 'N', 'О': 'O', 'П': 'P', 'Р': 'R', 'С': 'S', 'Т': 'T', 'У': 'U',
+        'Ф': 'F', 'Х': 'X', 'Ц': 'Ts', 'Ч': 'Ch', 'Ш': 'Sh', 'Щ': 'Shch',
+        'Ъ': '', 'Ы': 'I', 'Ь': '', 'Э': 'E', 'Ю': 'Yu', 'Я': 'Ya',
+        'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'yo',
+        'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm',
+        'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u',
+        'ф': 'f', 'х': 'x', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'shch',
+        'ъ': '', 'ы': 'i', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+        'Ў': "O'", 'ў': "o'", 'Қ': 'Q', 'қ': 'q', 'Ғ': "G'", 'ғ': "g'",
+        'Ҳ': 'H', 'ҳ': 'h', 'ʻ': "'", 'ʼ': "'", '’': "'", '‘': "'", '\u00a0': ' ',
+        '−': '-', '—': '-', '–': '-'
+      };
+      let out = '';
+      for (let i = 0; i < String(str || '').length; i++) {
+        const ch = str[i];
+        if (Object.prototype.hasOwnProperty.call(map, ch)) {
+          out += map[ch];
+        } else if (ch.charCodeAt(0) < 0x80) {
+          out += ch;
+        } else {
+          out += ' ';
+        }
+      }
+      return out;
+    }
+
+    function encodeAsciiPayload(str) {
+      const asciiStr = translitForPrinter(str);
+      const bytes = [];
+      for (let i = 0; i < asciiStr.length; i++) {
+        const code = asciiStr.charCodeAt(i);
+        bytes.push(code >= 0x20 && code <= 0x7E ? code : (code === 0x0A || code === 0x0D ? code : 0x20));
+      }
+      return new Uint8Array(bytes);
+    }
+
+    function buildEscPosPayload(text) {
+      const init = [0x1B, 0x40];          // ESC @
+      const codePage = [0x1B, 0x74, 0x00]; // ESC t 0 (PC437 / ASCII)
+      const body = Array.from(encodeAsciiPayload(text));
+      const feed = [0x0A, 0x0A, 0x0A, 0x0A];
+      return new Uint8Array([...init, ...codePage, ...body, ...feed]);
+    }
+
+    function openReceiptModal(text) {
+      document.getElementById('receiptText').textContent = text;
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.remove('open');
+    }
+
+    async function connectBluetoothPrinter() {
+      if (!navigator.bluetooth) {
+        alert("Bu muhitda Web Bluetooth yoqilmagan.");
+        return;
+      }
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+            '0000ff00-0000-1000-8000-00805f9b34fb'
+          ]
+        });
+        const server = await device.gatt.connect();
+        const services = await server.getPrimaryServices();
+        for (const srv of services) {
+          const chars = await srv.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.write || ch.properties.writeWithoutResponse) {
+              btCharacteristic = ch;
+              break;
+            }
+          }
+          if (btCharacteristic) break;
+        }
+        document.getElementById('btStatus').textContent = 'BT: ' + (device.name || 'Ulangan');
+        alert('58mm Bluetooth printer ulandi!');
+      } catch (err) {
+        alert('Bluetooth ulanishda xato: ' + (err.message || err));
+      }
+    }
+
+    async function printViaBluetooth() {
+      const txt = document.getElementById('receiptText').textContent;
+      if (!btCharacteristic) {
+        alert("Avval yuqoridagi '📶 BT Ulanish' orqali printerni ulang.");
+        return;
+      }
+      try {
+        const payload = buildEscPosPayload(txt);
+        const chunkSize = 100;
+        for (let i = 0; i < payload.length; i += chunkSize) {
+          const slice = payload.slice(i, i + chunkSize);
+          if (btCharacteristic.properties.writeWithoutResponse) {
+            await btCharacteristic.writeValueWithoutResponse(slice);
+          } else {
+            await btCharacteristic.writeValue(slice);
+          }
+          await new Promise((r) => setTimeout(r, 35));
+        }
+        alert('Chek 58mm printerga yuborildi!');
+      } catch (err) {
+        alert('Printerga yuborishda xato: ' + (err.message || err));
+      }
+    }
+
+    function copyReceiptText() {
+      const txt = document.getElementById('receiptText').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => alert('Chek matni nusxalandi!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+    ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Chek matni nusxalandi!');
+      }
+    }
+
+    function renderAll() {
+      renderReys();
+      renderProducts();
+      renderReports();
+      renderDebts();
+      renderAgents();
+    }
+
+    loadState();
+  </script>
+</body>
+  </html>
